@@ -1,0 +1,176 @@
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+body {
+  font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+  min-height: 100vh;
+  padding: 20px;
+}
+
+header {
+  text-align: center;
+  color: white;
+  margin-bottom: 30px;
+  text-shadow: 2px 2px 4px rgba(0,0,0,0.3);
+}
+
+header h1 {
+  font-size: 2.5em;
+  margin-bottom: 10px;
+}
+
+header p {
+  margin: 5px 0;
+}
+
+.info {
+  background: white;
+  padding: 15px;
+  border-radius: 10px;
+  margin-bottom: 20px;
+  box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+}
+
+.info h2 {
+  color: #667eea;
+  margin-bottom: 10px;
+  font-size: 1.3em;
+}
+
+.info p {
+  color: #555;
+  line-height: 1.6;
+  margin: 5px 0;
+}
+
+.container {
+  max-width: 1400px;
+  margin: 0 auto;
+  background: white;
+  padding: 30px;
+  border-radius: 15px;
+  box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+}
+
+.kelas-selector {
+  margin-bottom: 25px;
+  text-align: center;
+}
+
+.kelas-selector label {
+  font-size: 1.2em;
+  color: #333;
+  margin-right: 15px;
+  font-weight: 600;
+}
+
+select {
+  padding: 12px 20px;
+  font-size: 1.1em;
+  border: 2px solid #667eea;
+  border-radius: 8px;
+  background: white;
+  cursor: pointer;
+  transition: all 0.3s;
+  min-width: 200px;
+}
+
+select:hover {
+  border-color: #764ba2;
+  box-shadow: 0 2px 8px rgba(102, 126, 234, 0.3);
+}
+
+select:focus {
+  outline: none;
+  border-color: #764ba2;
+  box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.2);
+}
+
+.table-container {
+  overflow-x: auto;
+  border-radius: 10px;
+  box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+}
+
+table {
+  width: 100%;
+  border-collapse: collapse;
+  background: white;
+}
+
+thead {
+  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+  color: white;
+}
+
+th {
+  padding: 15px;
+  text-align: center;
+  font-size: 1.1em;
+  font-weight: 600;
+  border: 1px solid rgba(255,255,255,0.2);
+}
+
+td {
+  padding: 12px;
+  text-align: center;
+  border: 1px solid #e0e0e0;
+  font-size: 0.95em;
+  vertical-align: top;
+}
+
+tbody tr:nth-child(even) {
+  background: #f8f9fa;
+}
+
+tbody tr:hover {
+  background: #e3f2fd;
+  transition: background 0.3s;
+}
+
+td:first-child {
+  font-weight: 600;
+  color: #667eea;
+  background: #f0f4ff;
+}
+
+.mapel-info {
+  font-weight: 600;
+  color: #333;
+  margin-bottom: 5px;
+}
+
+.guru-info {
+  font-size: 0.85em;
+  color: #666;
+  margin-top: 3px;
+}
+
+.kode-mapel {
+  font-size: 0.8em;
+  color: #999;
+  font-style: italic;
+  margin: 2px 0;
+}
+
+@media (max-width: 768px) {
+  header h1 {
+    font-size: 1.8em;
+  }
+  
+  .container {
+    padding: 15px;
+  }
+  
+  table {
+    font-size: 0.85em;
+  }
+  
+  th, td {
+    padding: 8px 5px;
+  }
+}

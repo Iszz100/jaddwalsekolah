@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <title>Test Jadwal</title>
+</head>
+<body>
+  <h1>Test Jadwal CSV</h1>
+  <select id="kelas"></select>
+  <div id="output"></div>
+  
+<script>
+fetch('jadwal.csv?v=' + Math.random())
+  .then(r => r.text())
+  .then(csv => {
+    const data = {};
+    csv.split('\n').forEach((line, i) => {
+      if (i === 0 || !line.trim()) return;
+      
+      const cols = [];
+      let cur = '', inQ = false;
+      for (let c of line) {
+        if (c === '"') inQ = !inQ;
+        else if (c === ',' && !inQ) { cols.push(cur.trim()); cur = ''; }
+        else cur += c;
+      }
+      cols.push(cur.trim());
+      
+      const [hari, jam, , , kelas, kode, mapel, guru] = cols;
+      if (!kelas || !hari || !jam || !mapel || kelas === 'TKA' || kelas === 'Semua Kelas') return;
+      
+      if (!data[kelas]) data[kelas] = {};
+      if (!data[kelas][hari]) data[kelas][hari] = {};
+      data[kelas][hari][jam] = {mapel, kode, guru};
+    });
+    
+    const sel = document.getElementById('kelas');
+    Object.keys(data).sort().forEach(k => {
+      const opt = document.createElement('option');
+      opt.value = k;
+      opt.textContent = k;
+      sel.appendChild(opt);
+    });
+    
+    sel.onchange = () => {
+      const out = document.getElementById('output');
+      const d = data[sel.value];
+      let html = '<h2>' + sel.value + '</h2>';
+      
+      ['Senin', 'Selasa', 'Rabu', 'Kamis', "Jum'at"].forEach(hari => {
+        html += '<h3>' + hari + '</h3><ul>';
+        for (let j = 1; j <= 10; j++) {
+          const m = d[hari]?.[j];
+          if (m) html += '<li>Jam ' + j + ': ' + m.mapel + ' (' + m.kode + ') - ' + m.guru + '</li>';
+        }
+        html += '</ul>';
+      });
+      out.innerHTML = html;
+    };
+  });
+</script>
+</body>
+</html>

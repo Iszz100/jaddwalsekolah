@@ -1,0 +1,174 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Jadwal Pelajaran Sekolah</title>
+  <link rel="stylesheet" href="index.css">
+</head>
+<body>
+  <header>
+    <h1>📚 Jadwal Pelajaran</h1>
+    <p style="font-size: 1.2em; margin-top: 10px;">SMK TELKOM SIDOARJO</p>
+    <p style="font-size: 0.9em; opacity: 0.9;">Semester Ganjil 2025/2026</p>
+  </header>
+  
+  <div class="info" style="max-width: 1400px; margin: 0 auto 20px;">
+    <h2>🏫 Informasi Sekolah</h2>
+    <p><strong>Bidang Keahlian:</strong> Teknologi Informasi</p>
+    <p><strong>Kompetensi Keahlian:</strong></p>
+    <p>1. Sistem Informasi, Jaringan dan Aplikasi (SIJA)</p>
+    <p>2. Teknik Jaringan Akses Telekomunikasi (TJAT)</p>
+    <p><strong>Alamat:</strong> Jl. Raya Pecantingan, Sidoarjo Jawa Timur - Telp (031) 99711857</p>
+  </div>
+  <div class="container">
+    <div class="kelas-selector">
+      <label for="kelasSelect">🎓 Pilih Kelas:</label>
+      <select id="kelasSelect">
+        <option selected disabled>-- Pilih Kelas --</option>
+      </select>
+    </div>
+
+    <div class="table-container">
+      <table>
+        <thead>
+          <tr>
+            <th>Jam</th>
+            <th>Senin</th>
+            <th>Selasa</th>
+            <th>Rabu</th>
+            <th>Kamis</th>
+            <th>Jumat</th>
+          </tr>
+        </thead>
+        <tbody id="jadwalBody">
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+<script>
+const select = document.getElementById("kelasSelect");
+const tbody = document.getElementById("jadwalBody");
+let jadwalData = {};
+
+fetch('jadwal.csv?t=' + Date.now())
+  .then(res => res.text())
+  .then(csv => {
+    const lines = csv.split('\n');
+    
+    lines.forEach((line, idx) => {
+      if (!line.trim() || idx === 0) return;
+      
+      // Parse CSV dengan handle quoted fields
+      const cols = [];
+      let current = '';
+      let inQuotes = false;
+      
+      for (let i = 0; i < line.length; i++) {
+        const char = line[i];
+        if (char === '"') {
+          inQuotes = !inQuotes;
+        } else if (char === ',' && !inQuotes) {
+          cols.push(current.trim());
+          current = '';
+        } else {
+          current += char;
+        }
+      }
+      cols.push(current.trim());
+      
+      const hari = cols[0];
+      const jamKe = cols[1];
+      const waktuMulai = cols[2];
+      const waktuSelesai = cols[3];
+      const kelas = cols[4];
+      const kode = cols[5];
+      const mapel = cols[6];
+      const guru = cols[7] || '';
+      
+      if (!kelas || !hari || !jamKe || !mapel) return;
+      if (kelas === 'Kelas' || hari === 'Hari' || kelas === 'TKA' || kelas === 'Semua Kelas' || hari === 'Semua Kelas') return;
+      
+      if (!jadwalData[kelas]) jadwalData[kelas] = {};
+      if (!jadwalData[kelas][hari]) jadwalData[kelas][hari] = {};
+      
+      jadwalData[kelas][hari][jamKe] = { 
+        mapel, 
+        guru: guru || '', 
+        kode: kode || '',
+        waktu: `${waktuMulai} - ${waktuSelesai}`
+      };
+    });
+    
+    console.log('Data loaded:', Object.keys(jadwalData));
+    
+    Object.keys(jadwalData)
+      .sort((a, b) => {
+        const order = ['X', 'XI', 'XII'];
+        const aGrade = a.split(' ')[0];
+        const bGrade = b.split(' ')[0];
+        const aIdx = order.indexOf(aGrade);
+        const bIdx = order.indexOf(bGrade);
+        if (aIdx !== bIdx) return aIdx - bIdx;
+        return a.localeCompare(b);
+      })
+      .forEach(k => {
+        const opt = document.createElement('option');
+        opt.value = k;
+        opt.textContent = k;
+        select.appendChild(opt);
+      });
+  });
+
+select.addEventListener('change', () => {
+  const kelas = select.value;
+  const jadwal = jadwalData[kelas];
+  console.log('Selected:', kelas);
+  console.log('Hari tersedia:', Object.keys(jadwal));
+  console.log('Senin jam:', Object.keys(jadwal.Senin || {}));
+  console.log('Selasa jam:', Object.keys(jadwal.Selasa || {}));
+  console.log('Rabu jam:', Object.keys(jadwal.Rabu || {}));
+  console.log('Kamis jam:', Object.keys(jadwal.Kamis || {}));
+  console.log("Jum'at jam:", Object.keys(jadwal["Jum'at"] || {}));
+  if (!jadwal) return;
+  
+  tbody.innerHTML = '';
+  
+  const jamMapping = {
+    '1': 'Jam 1 (07.00 - 07.40)',
+    '2': 'Jam 2 (07.40 - 08.20)',
+    '3': 'Jam 3 (08.20 - 09.00)',
+    '4': 'Jam 4 (09.30 - 10.10)',
+    '5': 'Jam 5 (10.10 - 10.50)',
+    '6': 'Jam 6 (10.50 - 11.30)',
+    '7': 'Jam 7 (12.30 - 13.10)',
+    '8': 'Jam 8 (13.10 - 13.50)',
+    '9': 'Jam 9 (13.50 - 14.30)',
+    '10': 'Jam 10 (14.30 - 15.10)'
+  };
+  
+  for (let i = 1; i <= 10; i++) {
+    const tr = document.createElement('tr');
+    const jamStr = i.toString();
+    
+    const formatCell = (hari) => {
+      const data = jadwal[hari]?.[jamStr];
+      if (!data) return '<div style="color:#999;">-</div>';
+      return `<div class="mapel-info">${data.mapel}</div><div class="kode-mapel">${data.kode}</div><div class="guru-info">${data.guru}</div>`;
+    };
+    
+    tr.innerHTML = `
+      <td><strong>${jamMapping[jamStr]}</strong></td>
+      <td>${formatCell('Senin')}</td>
+      <td>${formatCell('Selasa')}</td>
+      <td>${formatCell('Rabu')}</td>
+      <td>${formatCell('Kamis')}</td>
+      <td>${formatCell("Jum'at")}</td>
+    `;
+    tbody.appendChild(tr);
+  }
+});
+</script>
+</body>
+</html>
